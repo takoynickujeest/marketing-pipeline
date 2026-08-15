@@ -97,10 +97,15 @@ export type InsightsSnapshot = {
 /**
  * A media item scored for ranking.
  *
- * `holdRate` is only derivable when we know the video's duration, which the
- * Graph API does not expose for Instagram media. It is populated for our own
- * creatives (duration known from the Remotion composition) and left undefined
- * for historic posts.
+ * `holdRate` needs the video's duration, which neither Buffer nor the platform
+ * APIs report. It is populated only for creatives whose `durationSeconds` is
+ * recorded in the creative map (measured from the rendered file by
+ * `pipeline:assets`), and left undefined for everything else — typically posts
+ * that predate the pipeline.
+ *
+ * Likewise, the watch-time and skip-rate metrics below are not available from
+ * Buffer. They are kept so a project that adds a platform-analytics source can
+ * populate them without changing the scoring layer.
  */
 export type ScoredPost = {
   readonly mediaId: string;

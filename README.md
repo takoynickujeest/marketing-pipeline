@@ -103,6 +103,52 @@ npm run pipeline:render -- <slug>   # build → post-process → verify
 npm run pipeline:ideas -- <file>    # dry-run by default; --confirm to write
 ```
 
+## Generating your own assets (Remotion, ffmpeg, anything)
+
+Optional. If your repo *makes* the media it posts, add an `assets` block and the pipeline
+will build, verify and track it. The installer detects Remotion automatically and
+enumerates your compositions with `npx remotion compositions`.
+
+```jsonc
+"assets": {
+  "kind": "remotion",           // or "generic"
+  "outputDir": "out/ads",
+  "deliverySuffix": "-delivery", // only these files are considered postable
+  "ignoredSuffixes": ["-sfx"],   // intermediate stages, stripped to get the slug
+  "checkAudio": true,
+  "render": {
+    "command": "npx remotion render {{composition}} {{output}}",
+    "output": "out/ads/{{slug}}.mp4",
+    "postProcess": [
+      { "command": "bash scripts/sfx/add.sh {{input}}",       "produces": "out/ads/{{slug}}-sfx.mp4" },
+      { "command": "bash scripts/sfx/normalize.sh {{input}}", "produces": "out/ads/{{slug}}-sfx-delivery.mp4" }
+    ]
+  }
+}
+```
+
+Each step receives the previous step's file as `{{input}}`, so chains compose:
+render → add sound → normalise loudness. **The last step's output is the postable file.**
+Placeholders: `{{slug}}` `{{composition}}` `{{output}}` `{{input}}` `{{produces}}`.
+
+```bash
+npm run pipeline:render -- feature-launch --dry-run   # print the chain, run nothing
+npm run pipeline:render -- feature-launch             # build → post-process → verify
+npm run pipeline:render -- --all
+npm run pipeline:assets -- --write                    # record measured durations
+```
+
+Nothing here is Remotion-specific — `kind` only changes what the installer knows how to
+detect. Swap the commands for ffmpeg, a Makefile target, a Python script, or a curl call to
+an image API and the rest of the pipeline is unchanged.
+
+Set `composition` on a creative-map entry when the generator's id differs from the slug:
+
+```json
+{ "creative": "feature-launch", "captionIncludes": "ships today",
+  "composition": "FeatureLaunch9x16", "durationSeconds": 16.7 }
+```
+
 ## Design notes
 
 **Zero dependencies.** Node ≥ 22.6 runs `.mts` directly and `process.loadEnvFile()`
