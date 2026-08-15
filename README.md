@@ -9,6 +9,77 @@ product analysis → render assets → verify → pull performance → rank what
 
 Bring a Buffer API key; everything else is detected.
 
+## Buffer setup
+
+You need this once, before installing. Buffer's **free plan is enough** — 3 channels and
+around 10 queued posts per channel.
+
+**1. Create a Buffer account and connect a channel.**
+Sign up at [buffer.com](https://buffer.com), then connect the account you post from.
+This part only exists in the web UI — the CLI cannot add channels.
+
+Instagram has a prerequisite Buffer will not spell out: the account must be a
+**Business or Creator** account linked to a Facebook Page. Personal Instagram accounts
+cannot be connected, and the failure is unhelpful when they are.
+
+**2. Create an API key** at
+[publish.buffer.com/settings/api](https://publish.buffer.com/settings/api).
+
+**3. Install the CLI.**
+
+```bash
+npm install -g @bufferapp/cli
+```
+
+**4. Put the key where the pipeline looks for it.** In your project root:
+
+```bash
+echo 'BUFFER_API_KEY="your-key-here"' >> .env.local
+```
+
+Make sure `.env.local` is gitignored *before* writing the key:
+
+```bash
+git check-ignore -v .env.local || echo ".env.local" >> .gitignore
+```
+
+**5. Find your organisation id** — the installer needs it for `pipeline.config.json`:
+
+```bash
+BUFFER_API_KEY="your-key" buffer account --quiet
+```
+
+The `organizations[0].id` in the response is it. To see what you can post to:
+
+```bash
+BUFFER_API_KEY="your-key" buffer channels list --organization-id "<org-id>" --quiet
+```
+
+**6. Check everything resolves:**
+
+```bash
+BUFFER_API_KEY="your-key" buffer doctor
+```
+
+Then invoke the `marketing-pipeline` skill in your repo and it takes over.
+
+### Buffer quirks worth knowing
+
+- **Per-post metrics are not in the default fields.** `buffer posts list` omits them unless
+  you ask, and they need the `items.` prefix:
+  `--fields "items.id,items.metrics.type,items.metrics.value,pageInfo"`. Omitting this makes
+  it look like Buffer has no per-post analytics. It does. The engine already handles this.
+- **The 31-day insights cap applies only to `aggregatedPostMetrics`**, which is an org-wide
+  aggregate this pipeline does not use. Per-post metrics reach back much further.
+- **`buffer doctor` is the first thing to run** when a command fails — it reports missing
+  keys, missing config and org problems distinctly.
+
+## Requirements
+
+- **Node ≥ 22.6** — the engine runs `.mts` files directly, no build step.
+- **Buffer CLI** (`@bufferapp/cli`) on `PATH`.
+- **ffmpeg / ffprobe**, only if you use the asset layer (duration and silence checks).
+
 ## Using it
 
 In any repo, invoke the `marketing-pipeline` skill. It installs:

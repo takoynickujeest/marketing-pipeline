@@ -53,21 +53,36 @@ type stripping. Do not add a bundler to work around it.
 
 ### 2. Get the Buffer key and discover the org
 
-The key lives at https://publish.buffer.com/settings/api. Ask the user for it if
-`BUFFER_API_KEY` is not already in the environment or `.env.local`.
+If `BUFFER_API_KEY` is already in the environment or `.env.local`, skip to discovery.
 
-**Before writing it anywhere, confirm `.env.local` is gitignored:**
+Otherwise the user needs two things, and only the second is a key:
+
+1. **A connected channel** at [buffer.com](https://buffer.com). Web UI only — the CLI
+   cannot add channels, so you cannot do this for them. Instagram must be a **Business or
+   Creator** account linked to a Facebook Page; personal accounts cannot be connected and
+   fail unhelpfully. The free plan (3 channels) is enough.
+2. **An API key** from https://publish.buffer.com/settings/api.
+
+**Before writing the key anywhere, confirm `.env.local` is gitignored:**
 
 ```bash
 git check-ignore -v .env.local || echo "NOT IGNORED — add .env.local to .gitignore first"
 ```
 
+Never put the key in `pipeline.config.json` — that file gets committed. It belongs only in
+`.env.local`, which the engine reads via `process.loadEnvFile`.
+
 Then discover the org and channels:
 
 ```bash
-BUFFER_API_KEY="<key>" buffer account --quiet
+BUFFER_API_KEY="<key>" buffer account --quiet          # organizations[0].id is the org
 BUFFER_API_KEY="<key>" buffer channels list --organization-id "<org>" --quiet
+BUFFER_API_KEY="<key>" buffer doctor                   # reports what is still missing
 ```
+
+If calls return 5xx or time out, that is Buffer being down, not a setup problem — the tell
+is `buffer account` failing alongside everything else. Say so and retry later rather than
+rewriting the config chasing it.
 
 If the user's key was pasted into the chat, tell them plainly to rotate it once the
 install is working.
