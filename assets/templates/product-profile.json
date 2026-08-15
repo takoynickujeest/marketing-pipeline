@@ -1,0 +1,30 @@
+{
+  "product": {
+    "name": "{{PROJECT_NAME}}",
+    "url": "{{PRODUCT_URL}}",
+    "oneLiner": "",
+    "category": "",
+    "stage": ""
+  },
+  "audience": {
+    "primaryIcp": "",
+    "secondaryIcp": "",
+    "whereTheyAre": [],
+    "triggers": []
+  },
+  "pains": [],
+  "valueProps": [],
+  "objections": [],
+  "voice": {
+    "tone": "",
+    "avoid": [],
+    "signaturePhrases": []
+  },
+  "contentAngles": [],
+  "competitors": [],
+  "evidence": {
+    "sourcesRead": [],
+    "generatedAt": "",
+    "confidence": ""
+  }
+}

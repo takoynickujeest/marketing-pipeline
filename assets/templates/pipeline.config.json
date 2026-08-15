@@ -1,0 +1,14 @@
+{
+  "project": "{{PROJECT_SLUG}}",
+  "productUrl": "{{PRODUCT_URL}}",
+  "buffer": {
+    "organizationId": "{{BUFFER_ORG_ID}}"
+  },
+  "paths": {
+    "data": "data/pipeline",
+    "reports": "docs/marketing/weekly"
+  },
+  "ranking": {
+    "minViewsForRanking": 50
+  }
+}

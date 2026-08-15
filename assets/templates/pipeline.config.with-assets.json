@@ -1,0 +1,26 @@
+{
+  "project": "{{PROJECT_SLUG}}",
+  "productUrl": "{{PRODUCT_URL}}",
+  "buffer": {
+    "organizationId": "{{BUFFER_ORG_ID}}"
+  },
+  "paths": {
+    "data": "data/pipeline",
+    "reports": "docs/marketing/weekly"
+  },
+  "ranking": {
+    "minViewsForRanking": 50
+  },
+  "assets": {
+    "kind": "remotion",
+    "outputDir": "{{ASSET_OUTPUT_DIR}}",
+    "deliverySuffix": "{{DELIVERY_SUFFIX}}",
+    "ignoredSuffixes": [],
+    "checkAudio": true,
+    "render": {
+      "command": "{{RENDER_COMMAND}}",
+      "output": "{{RENDER_OUTPUT}}",
+      "postProcess": []
+    }
+  }
+}
